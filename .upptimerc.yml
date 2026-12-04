@@ -1,5 +1,6 @@
 owner: mrekay
 repo: voxnup-status
+runner: istanbul
 
 sites:
   - name: Web Sitesi
@@ -33,7 +34,7 @@ status-website:
   favicon: https://voxnup.com/favicon.ico
   name: Voxnup Durum
   introTitle: "**Voxnup** servis durumu"
-  introMessage: "Voxnup servisleri her 5 dakikada bir, Voxnup sunucularının dışından kontrol edilir; ölçüm geçmişi herkese açıktır. Ölçümler GitHub'ın ABD'deki sunucularından yapıldığı için yanıt süreleri okyanus ötesi bağlantı süresini de içerir; Türkiye'den gecikme çok daha düşüktür."
+  introMessage: "Voxnup servisleri her 5 dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan kontrol edilir; ölçüm geçmişi herkese açıktır."
   navbar:
     - title: Durum
       href: /
@@ -160,7 +161,7 @@ workflowSchedule:
   graphs: "0 0 * * *"
   responseTime: "0 23 * * *"
   staticSite: "0 1 * * *"
-  summary: "0 0 * * *"
+  summary: "7 * * * *"
   updateTemplate: "0 0 * * *"
   updates: "0 3 * * *"
   uptime: "*/5 * * * *"

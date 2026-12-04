@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxnup Durum</title>
+<meta name="description" content="Voxnup servislerinin canlı durumu ve son 90 günlük erişilebilirlik geçmişi. Ölçümler her 5 dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan yapılır.">
+<meta property="og:title" content="Voxnup Durum">
+<meta property="og:description" content="Voxnup servislerinin canlı durumu ve son 90 günlük erişilebilirlik geçmişi.">
+<meta property="og:url" content="https://status.voxnup.com/">
+<meta property="og:image" content="https://voxnup.com/assets/index/images/voxnup_logo.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="https://voxnup.com/favicon.ico">
+<link rel="canonical" href="https://status.voxnup.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f4f5f7;
+    --line: #e1e4e9;
+    --line-2: #eceef1;
+    --text: #15171a;
+    --text-body: #2a2d33;
+    --text-2: #5a606a;
+    --text-3: #8b919b;
+    --green: #2f9d68;
+    --green-bar: #3fb27a;
+    --gold: #d9a106;
+    --orange: #e2560b;
+    --red: #dc2626;
+    --empty: #e3e6eb;
+    --on-color: #ffffff;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font: "Geist", "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0d0f;
+      --panel: #15171a;
+      --panel-2: #1b1d21;
+      --line: #26292e;
+      --line-2: #1f2226;
+      --text: #eceef1;
+      --text-body: #d6d9de;
+      --text-2: #9196a0;
+      --text-3: #5d626b;
+      --green: #5ec48f;
+      --green-bar: #4fb882;
+      --gold: #f5b301;
+      --orange: #f97316;
+      --red: #ef4444;
+      --empty: #24272c;
+      --on-color: #0d2a1c;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-body);
+    font: 400 14px/1.5 var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  /* Başlık */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 56px 0 44px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 11px; background: #2f9d68;
+    display: grid; place-items: center; flex: none;
+  }
+  .brand-mark img { width: 24px; height: 24px; display: block; }
+  .brand-name { font: 700 26px/1 var(--display); color: var(--text); letter-spacing: -.02em; }
+  .brand-name span { color: var(--text-3); font-weight: 600; }
+  .btn {
+    display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 10px;
+    background: var(--text); color: var(--bg); font: 600 13px/1 var(--font); text-decoration: none;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .85; }
+
+  /* Genel durum bandı */
+  .banner {
+    display: flex; align-items: center; gap: 12px;
+    padding: 20px 24px; border-radius: 14px; color: #fff;
+    font: 600 18px/1.3 var(--font); background: #2f9d68;
+    box-shadow: var(--shadow);
+  }
+  .banner.minor { background: #c98f00; }
+  .banner.major { background: #dc2626; }
+  .banner.loading { background: var(--panel); color: var(--text-2); border: 1px solid var(--line); }
+  .banner svg { flex: none; }
+  .banner small { margin-left: auto; font: 500 12px/1 var(--font); opacity: .85; white-space: nowrap; }
+
+  /* Aktif olaylar */
+  .incident {
+    margin-top: 16px; padding: 18px 22px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--orange);
+  }
+  .incident h3 { margin: 0 0 4px; font: 600 15px/1.4 var(--font); color: var(--text); }
+  .incident p { margin: 0; color: var(--text-2); font-size: 13px; }
+  .incident a { color: var(--text); font-weight: 500; }
+
+  /* Servis listesi */
+  .list-head { display: flex; justify-content: flex-end; margin: 56px 0 10px; color: var(--text-3); font-size: 13px; }
+  .list-head a { color: var(--text-2); margin-left: 4px; text-decoration: none; }
+  .list-head a:hover { color: var(--text); }
+  .services { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .svc { padding: 20px 24px 16px; }
+  .svc + .svc { border-top: 1px solid var(--line-2); }
+  .svc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .svc-name { font: 500 15px/1.3 var(--font); color: var(--text); }
+  .svc-meta { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+  .svc-ms { font: 400 12px/1 var(--mono); color: var(--text-3); }
+  .svc-state { font: 500 13px/1 var(--font); color: var(--green); }
+  .svc-state.down { color: var(--red); }
+  .svc-state.degraded { color: var(--gold); }
+
+  .bars { display: flex; gap: 2px; height: 34px; }
+  .bar { flex: 1 1 0; min-width: 0; border-radius: 2px; background: var(--green-bar); position: relative; cursor: default; transition: opacity .12s; }
+  .bar.none { background: var(--empty); }
+  .bar.minor { background: var(--gold); }
+  .bar.partial { background: var(--orange); }
+  .bar.major { background: var(--red); }
+  .bars:hover .bar { opacity: .55; }
+  .bars:hover .bar:hover { opacity: 1; }
+
+  .svc-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; color: var(--text-3); font-size: 12px; }
+  .svc-foot .rule { flex: 1; height: 1px; background: var(--line); }
+  .svc-foot .pct { color: var(--text-3); }
+  .svc-foot .pct b { color: var(--text-2); font: 500 12px/1 var(--mono); }
+
+  /* Araç ipucu */
+  .tip {
+    position: fixed; z-index: 20; pointer-events: none; opacity: 0; transform: translate(-50%, -100%) translateY(-10px);
+    min-width: 180px; padding: 10px 12px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    font-size: 12px; color: var(--text-2); transition: opacity .1s;
+  }
+  .tip.on { opacity: 1; }
+  .tip b { display: block; color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .tip i { font-style: normal; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+  /* Geçmiş olaylar */
+  h2 { font: 700 20px/1.2 var(--display); color: var(--text); letter-spacing: -.01em; margin: 64px 0 16px; }
+  .past { border-top: 1px solid var(--line); }
+  .past-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .past-item h3 { margin: 0 0 4px; font: 600 14px/1.4 var(--font); }
+  .past-item h3 a { color: var(--text); text-decoration: none; }
+  .past-item h3 a:hover { text-decoration: underline; }
+  .past-item p { margin: 0; color: var(--text-3); font-size: 12px; }
+  .empty { color: var(--text-3); font-size: 13px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+
+  footer { margin: 64px 0 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 12px; line-height: 1.7; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--text-2); text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 640px) {
+    header { padding: 32px 0 28px; }
+    .brand-name { font-size: 22px; }
+    .btn { display: none; }
+    .banner { font-size: 16px; padding: 16px 18px; }
+    .banner small { display: none; }
+    .svc { padding: 16px 16px 12px; }
+    .bars { gap: 1px; height: 30px; }
+    .svc-ms { display: none; }
+    .list-head { margin-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://voxnup.com" aria-label="Voxnup">
+      <span class="brand-mark"><img src="https://voxnup.com/assets/vx/icons/logo.svg" alt=""></span>
+      <span class="brand-name">Voxnup <span>Durum</span></span>
+    </a>
+    <a class="btn" href="https://voxnup.com/app">Voxnup'u aç</a>
+  </header>
+
+  <div id="banner" class="banner loading">Durum bilgisi yükleniyor…</div>
+  <div id="incidents"></div>
+
+  <div class="list-head">Son 90 gündeki erişilebilirlik.<a href="https://github.com/mrekay/voxnup-status/tree/master/history" target="_blank" rel="noopener">Ölçüm geçmişi</a></div>
+  <div id="services" class="services" aria-live="polite"></div>
+
+  <h2>Geçmiş olaylar</h2>
+  <div id="past" class="past"></div>
+
+  <footer>
+    <div>Servisler her 5 dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan kontrol edilir.<br>Yanıt süreleri İstanbul'dan ölçülür. Ölçüm verileri <a href="https://github.com/mrekay/voxnup-status" target="_blank" rel="noopener">herkese açıktır</a>.</div>
+    <div><a href="https://voxnup.com">voxnup.com</a> · <a href="https://voxnup.com/support">Destek</a></div>
+  </footer>
+</div>
+<div id="tip" class="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const OWNER = "mrekay", REPO = "voxnup-status", BRANCH = "master";
+  const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const DAYS = 90;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+  const fmtDateTime = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const isoDay = (d) => d.toISOString().slice(0, 10);
+
+  const STATE_TEXT = { up: "Çalışıyor", degraded: "Yavaş", down: "Erişilemiyor" };
+
+  function barClass(min) {
+    if (min === undefined) return "none";
+    if (min <= 0) return "";
+    if (min <= 30) return "minor";
+    if (min <= 120) return "partial";
+    return "major";
+  }
+  function barText(min) {
+    if (min === undefined) return "Bu gün için ölçüm yok";
+    if (min <= 0) return "Kesinti yok";
+    const h = Math.floor(min / 60), m = min % 60;
+    return (h ? `${h} sa ` : "") + (m || !h ? `${m} dk ` : "") + "kesinti";
+  }
+  function durMin(a, b) {
+    const m = Math.max(1, Math.round((new Date(b) - new Date(a)) / 60000));
+    return m < 60 ? `${m} dakika` : `${Math.floor(m / 60)} saat ${m % 60} dakika`;
+  }
+
+  // history/<slug>.yml: tek düzeyli anahtar: değer dosyası
+  function parseYml(t) {
+    const o = {};
+    t.split("\n").forEach((l) => {
+      const i = l.indexOf(":");
+      if (i > 0) o[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+    });
+    return o;
+  }
+
+  async function getJSON(url) {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+
+  function renderServices(sites) {
+    const today = new Date();
+    const days = [];
+    for (let i = DAYS - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setUTCDate(d.getUTCDate() - i);
+      days.push(d);
+    }
+    $("services").innerHTML = sites.map((s) => {
+      const start = s.startTime ? isoDay(new Date(s.startTime)) : null;
+      const down = s.dailyMinutesDown || {};
+      let measured = 0, minutes = 0;
+      const bars = days.map((d) => {
+        const key = isoDay(d);
+        const has = start && key >= start;
+        const min = has ? (down[key] || 0) : undefined;
+        if (has) { measured++; minutes += min; }
+        return `<span class="bar ${barClass(min)}" data-day="${key}" data-min="${min === undefined ? "" : min}"></span>`;
+      }).join("");
+      const pct = measured ? (100 - (minutes / (measured * 1440)) * 100) : null;
+      const st = s.status || "up";
+      const ms = s.responseTime ? `${s.responseTime} ms` : "";
+      return `<div class="svc">
+        <div class="svc-top">
+          <div class="svc-name">${esc(s.name)}</div>
+          <div class="svc-meta"><span class="svc-ms" title="İstanbul'dan son ölçülen yanıt süresi">${ms}</span><span class="svc-state ${st}">${STATE_TEXT[st] || st}</span></div>
+        </div>
+        <div class="bars">${bars}</div>
+        <div class="svc-foot"><span>${DAYS} gün önce</span><span class="rule"></span><span class="pct"><b>${pct === null ? "—" : "%" + pct.toFixed(2).replace(".", ",")}</b> erişilebilirlik</span><span class="rule"></span><span>Bugün</span></div>
+      </div>`;
+    }).join("");
+  }
+
+  function renderBanner(sites, openIssues, updated) {
+    const b = $("banner");
+    const down = sites.filter((s) => s.status === "down").length;
+    const slow = sites.filter((s) => s.status === "degraded").length;
+    let cls = "", text = "Tüm sistemler çalışıyor";
+    if (down >= 2) { cls = "major"; text = "Birden fazla serviste kesinti var"; }
+    else if (down === 1) { cls = "major"; text = "Bir serviste kesinti var"; }
+    else if (slow || openIssues) { cls = "minor"; text = "Bazı servislerde yavaşlık var"; }
+    const icon = cls
+      ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>'
+      : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.3 2.7 2.7L16 9.6"/></svg>';
+    b.className = "banner " + cls;
+    b.innerHTML = `${icon}<span>${text}</span>${updated ? `<small>Son kontrol ${fmtDateTime.format(updated)}</small>` : ""}`;
+  }
+
+  function renderIncidents(open, closed) {
+    $("incidents").innerHTML = open.map((i) => `<div class="incident">
+      <h3>${esc(i.title.replace(/^[^\w]*\s*/u, ""))}</h3>
+      <p>${fmtDateTime.format(new Date(i.created_at))} itibarıyla inceleniyor · <a href="${i.html_url}" target="_blank" rel="noopener">Ayrıntılar</a></p>
+    </div>`).join("");
+    const recent = closed.filter((i) => Date.now() - new Date(i.closed_at) < 30 * 864e5).slice(0, 10);
+    $("past").innerHTML = recent.length
+      ? recent.map((i) => `<div class="past-item">
+          <h3><a href="${i.html_url}" target="_blank" rel="noopener">${esc(i.title.replace(/^[^\w]*\s*/u, ""))}</a></h3>
+          <p>${fmtDate.format(new Date(i.created_at))} · ${durMin(i.created_at, i.closed_at)} içinde çözüldü</p>
+        </div>`).join("")
+      : '<div class="empty">Son 30 günde kayıtlı bir olay yok.</div>';
+  }
+
+  // Araç ipucu
+  const tip = $("tip");
+  document.addEventListener("mouseover", (e) => {
+    const bar = e.target.closest(".bar");
+    if (!bar) { tip.classList.remove("on"); return; }
+    const min = bar.dataset.min === "" ? undefined : Number(bar.dataset.min);
+    const cls = barClass(min);
+    const color = cls === "none" ? "var(--empty)" : cls === "minor" ? "var(--gold)" : cls === "partial" ? "var(--orange)" : cls === "major" ? "var(--red)" : "var(--green-bar)";
+    tip.innerHTML = `<b>${fmtDate.format(new Date(bar.dataset.day + "T12:00:00Z"))}</b><i style="background:${color}"></i>${barText(min)}`;
+    const r = bar.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2, 100), innerWidth - 100);
+    tip.style.left = x + "px";
+    tip.style.top = r.top + "px";
+    tip.classList.add("on");
+  });
+  addEventListener("scroll", () => tip.classList.remove("on"), { passive: true });
+
+  async function load() {
+    try {
+      const summary = await getJSON(`${RAW}/history/summary.json?t=${Date.now()}`);
+      // Canlı durum: her servisin son ölçümü (history/<slug>.yml) özetten daha taze
+      const live = await Promise.all(summary.map((s) =>
+        fetch(`${RAW}/history/${s.slug}.yml?t=${Date.now()}`, { cache: "no-cache" }).then((r) => r.ok ? r.text() : "").then(parseYml).catch(() => ({}))
+      ));
+      let updated = null;
+      const sites = summary.map((s, i) => {
+        const l = live[i];
+        if (l.lastUpdated) { const d = new Date(l.lastUpdated); if (!updated || d > updated) updated = d; }
+        return { ...s, status: l.status || s.status, responseTime: l.responseTime ? Number(l.responseTime) : s.time, startTime: l.startTime };
+      });
+      renderServices(sites);
+      let open = [], closed = [];
+      try {
+        const issues = await getJSON(`${API}/issues?state=all&labels=status&per_page=30`);
+        open = issues.filter((i) => i.state === "open");
+        closed = issues.filter((i) => i.state === "closed");
+      } catch (e) { /* GitHub API sınırı: olaylar gösterilmez, durum yine gösterilir */ }
+      renderBanner(sites, open.length, updated);
+      renderIncidents(open, closed);
+    } catch (e) {
+      const b = $("banner");
+      b.className = "banner loading";
+      b.textContent = "Durum bilgisi şu an alınamadı. Biraz sonra tekrar deneyin.";
+    }
+  }
+  load();
+  setInterval(load, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
