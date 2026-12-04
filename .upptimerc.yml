@@ -1,31 +1,108 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+owner: mrekay
+repo: voxnup-status
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: Web Sitesi
+    url: https://voxnup.com/
+    icon: https://voxnup.com/favicon.ico
+  - name: Uygulama (Giriş)
+    url: https://voxnup.com/login
+    icon: https://voxnup.com/favicon.ico
+  - name: Gerçek Zamanlı Sunucu
+    url: https://ws.voxnup.com/health
+    icon: https://voxnup.com/favicon.ico
+  - name: VoxMan (Ses Sunucusu)
+    check: "tcp-ping"
+    url: voxnup.com
+    port: 8989
+    icon: https://voxnup.com/favicon.ico
+  - name: Medya / CDN
+    url: https://cdn.voxnup.com/
+    expectedStatusCodes:
+      - 200
+      - 301
+      - 302
+    icon: https://voxnup.com/favicon.ico
+  - name: Geliştirici Dokümanları
+    url: https://developer.voxnup.com/docs
+    icon: https://voxnup.com/favicon.ico
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.voxnup.com
+  logoUrl: https://voxnup.com/assets/vx/icons/logo.svg
+  favicon: https://voxnup.com/favicon.ico
+  name: Voxnup Durum
+  introTitle: "**Voxnup** servis durumu"
+  introMessage: Voxnup servisleri her 5 dakikada bir, Voxnup sunucularının dışından (GitHub altyapısından) kontrol edilir. Tüm ölçüm geçmişi açık ve herkes tarafından incelenebilir.
   navbar:
-    - title: Status
+    - title: Durum
       href: /
-    - title: GitHub
+    - title: Voxnup
+      href: https://voxnup.com
+    - title: Ölçüm geçmişi
       href: https://github.com/$OWNER/$REPO
+  i18n:
+    activeIncidents: Aktif Olaylar
+    allSystemsOperational: Tüm sistemler çalışıyor
+    incidentReport: "Olay #$NUMBER raporu →"
+    activeIncidentSummary: "$DATE tarihinde açıldı, $POSTS güncelleme"
+    incidentTitle: "Olay $NUMBER ayrıntıları"
+    incidentDetails: Olay ayrıntıları
+    incidentFixed: Çözüldü
+    incidentOngoing: Devam ediyor
+    incidentOpenedAt: Açılış
+    incidentClosedAt: Kapanış
+    incidentSubscribe: Güncellemelere abone ol
+    incidentViewOnGitHub: GitHub'da gör
+    incidentCommentSummary: "$DATE, $AUTHOR"
+    incidentBack: "← Tüm olaylara dön"
+    pastIncidents: Geçmiş Olaylar
+    pastIncidentsResolved: "$MINUTES dakikada çözüldü, $POSTS güncelleme"
+    liveStatus: Canlı Durum
+    overallUptime: "Toplam erişilebilirlik: $UPTIME"
+    overallUptimeTitle: Toplam erişilebilirlik
+    averageResponseTime: "Ortalama yanıt süresi: $TIMEms"
+    averageResponseTimeTitle: Ortalama yanıt süresi
+    sevelDayResponseTime: 7 günlük yanıt süresi
+    responseTimeMs: Yanıt süresi (ms)
+    up: Çalışıyor
+    down: Erişilemiyor
+    degraded: Yavaş
+    ms: ms
+    loading: Yükleniyor
+    navGitHub: GitHub
+    footer: "Bu sayfa [açık kaynaktır](https://github.com/$OWNER/$REPO) ve [Upptime](https://upptime.js.org) ile çalışır."
+    rateLimitExceededTitle: İstek sınırı aşıldı
+    rateLimitExceededIntro: Biraz sonra tekrar deneyin.
+    errorTitle: Bir hata oluştu
+    errorIntro: Durum bilgisi alınamadı.
+    errorText: Biraz sonra tekrar deneyin.
+    errorHome: Ana sayfaya dön
+    pastScheduledMaintenance: Geçmiş planlı bakımlar
+    scheduledMaintenance: Planlı bakım
+    scheduledMaintenanceSummaryStarted: "$DATE tarihinde $DURATION dakikalığına başladı"
+    scheduledMaintenanceSummaryStarts: "$DATE tarihinde $DURATION dakikalığına başlayacak"
+    startedAt: Başlangıç
+    startsAt: Başlayacak
+    duration: Süre
+    durationMin: "$DURATION dakika"
+    incidentCompleted: Tamamlandı
+    incidentScheduled: Planlandı
+    duration24H: 24 saat
+    duration7D: 7 gün
+    duration30D: 30 gün
+    duration1Y: 1 yıl
+    durationAll: Tümü
+    all: Tümü
+    tables: Tablo
+    graphs: Grafik
+    githubNotice: ""
 
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
+workflowSchedule:
+  graphs: "0 0 * * *"
+  responseTime: "0 23 * * *"
+  staticSite: "0 1 * * *"
+  summary: "0 0 * * *"
+  updateTemplate: "0 0 * * *"
+  updates: "0 3 * * *"
+  uptime: "*/5 * * * *"
