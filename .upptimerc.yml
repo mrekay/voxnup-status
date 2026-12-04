@@ -159,7 +159,7 @@ i18n:
 
 workflowSchedule:
   graphs: "0 0 * * *"
-  responseTime: "0 23 * * *"
+  responseTime: "17 * * * *"
   staticSite: "0 1 * * *"
   summary: "7 * * * *"
   updateTemplate: "0 0 * * *"
