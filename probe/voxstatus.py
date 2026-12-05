@@ -7,7 +7,6 @@
 Günler ve saatler İstanbul saatine göre (UTC+3, yaz saati yok).
 """
 import json, os, socket, subprocess, sys, time, shutil
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 BASE = "/opt/voxstatus"
@@ -60,8 +59,8 @@ def probe():
             ok, ms, code = (probe_tcp if s.get("type") == "tcp" else probe_http)(s)
         return {"t": now, "s": s["slug"], "ok": ok, "ms": ms, "c": code}
 
-    with ThreadPoolExecutor(len(SERVICES)) as ex:
-        rows = list(ex.map(one, SERVICES))
+    # Sırayla: hepsi aynı sunucuya gidiyor, aynı anda ölçmek süreleri şişiriyor
+    rows = [one(s) for s in SERVICES]
     day = datetime.fromtimestamp(now, TZ).strftime("%Y-%m-%d")
     with open(f"{RAW}/{day}.jsonl", "a", encoding="utf-8") as f:
         for r in rows:
