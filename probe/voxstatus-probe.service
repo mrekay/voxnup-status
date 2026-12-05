@@ -1,0 +1,6 @@
+[Unit]
+Description=Voxnup durum olcumu
+[Service]
+Type=oneshot
+User=voxstatus
+ExecStart=/usr/bin/python3 /opt/voxstatus/voxstatus.py probe

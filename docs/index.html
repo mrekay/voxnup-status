@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voxnup Durum</title>
-<meta name="description" content="Voxnup servislerinin canlı durumu ve son 90 günlük erişilebilirlik geçmişi. Ölçümler her 5 dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan yapılır.">
+<meta name="description" content="Voxnup servislerinin canlı durumu ve son 90 günlük erişilebilirlik ve yanıt süresi geçmişi. Ölçümler dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan yapılır.">
 <meta property="og:title" content="Voxnup Durum">
 <meta property="og:description" content="Voxnup servislerinin canlı durumu ve son 90 günlük erişilebilirlik geçmişi.">
 <meta property="og:url" content="https://status.voxnup.com/">
@@ -112,9 +112,20 @@
   .incident a { color: var(--text); font-weight: 500; }
 
   /* Servis listesi */
-  .list-head { display: flex; justify-content: flex-end; margin: 56px 0 10px; color: var(--text-3); font-size: 13px; }
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 56px 0 10px; color: var(--text-3); font-size: 13px; }
   .list-head a { color: var(--text-2); margin-left: 4px; text-decoration: none; }
   .list-head a:hover { color: var(--text); }
+  .range { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .range button {
+    height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: none; cursor: pointer;
+    font: 500 12px/1 var(--font); color: var(--text-2); transition: background .12s, color .12s;
+  }
+  .range button:hover { color: var(--text); }
+  .range button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .range-day { display: none; align-items: center; gap: 8px; color: var(--text-2); font-weight: 500; }
+  .range-day.on { display: inline-flex; }
+  .range-day button { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font: 500 12px/1 var(--font); cursor: pointer; }
+  .range-day button:hover { color: var(--text); }
   .services { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
   .svc { padding: 20px 24px 16px; }
   .svc + .svc { border-top: 1px solid var(--line-2); }
@@ -133,7 +144,23 @@
   .bar.partial { background: var(--orange); }
   .bar.major { background: var(--red); }
   .bars:hover .bar { opacity: .55; }
-  .bars:hover .bar:hover { opacity: 1; }
+  .bars:hover .bar:hover, .bar.hl { opacity: 1 !important; }
+  .bars.clickable .bar:not(.none) { cursor: pointer; }
+
+  /* Yanıt süresi grafiği */
+  .lat { position: relative; height: 40px; margin-top: 6px; }
+  .lat svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+  .lat .area { fill: var(--green); opacity: .12; }
+  .lat .line { fill: none; stroke: var(--green); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .lat .dot { fill: var(--green); }
+  .lat .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 2 3; }
+  .lat-scale { position: absolute; left: 0; top: -2px; font: 400 10px/1 var(--mono); color: var(--text-3); background: var(--panel); padding-right: 4px; }
+  .lat-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: var(--text-3); }
+  .lat-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-3); opacity: 0; pointer-events: none; }
+  .lat:hover .lat-cursor { opacity: .5; }
+  .tip .row { display: flex; justify-content: space-between; gap: 16px; margin-top: 3px; }
+  .tip .row span:last-child { font-family: var(--mono); color: var(--text); }
+  .tip .sep { height: 1px; background: var(--line); margin: 7px 0 4px; }
 
   .svc-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; color: var(--text-3); font-size: 12px; }
   .svc-foot .rule { flex: 1; height: 1px; background: var(--line); }
@@ -191,14 +218,21 @@
   <div id="banner" class="banner loading">Durum bilgisi yükleniyor…</div>
   <div id="incidents"></div>
 
-  <div class="list-head">Son 90 gündeki erişilebilirlik.<a href="https://github.com/mrekay/voxnup-status/tree/master/history" target="_blank" rel="noopener">Ölçüm geçmişi</a></div>
+  <div class="list-head">
+    <div class="range" id="range" role="group" aria-label="Zaman aralığı">
+      <button type="button" data-range="90d" aria-pressed="true">90 gün</button>
+      <button type="button" data-range="24h" aria-pressed="false">24 saat</button>
+    </div>
+    <div class="range-day" id="rangeDay"><span id="rangeDayText"></span><button type="button" id="rangeBack">← 90 gün</button></div>
+    <div><span id="rangeHint">Bir güne tıklayın, saat saat görün.</span><a href="https://github.com/mrekay/voxnup-status/tree/data" target="_blank" rel="noopener">Ölçüm verisi</a></div>
+  </div>
   <div id="services" class="services" aria-live="polite"></div>
 
   <h2>Geçmiş olaylar</h2>
   <div id="past" class="past"></div>
 
   <footer>
-    <div>Servisler her 5 dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan kontrol edilir.<br>Yanıt süreleri İstanbul'dan ölçülür. Ölçüm verileri <a href="https://github.com/mrekay/voxnup-status" target="_blank" rel="noopener">herkese açıktır</a>.</div>
+    <div>Servisler dakikada bir, Voxnup sunucularından bağımsız bir İstanbul sunucusundan kontrol edilir.<br>Yanıt süreleri İstanbul'dan ölçülür, saatler İstanbul saatidir. Ölçüm verileri <a href="https://github.com/mrekay/voxnup-status/tree/data" target="_blank" rel="noopener">herkese açıktır</a>.</div>
     <div><a href="https://voxnup.com">voxnup.com</a> · <a href="https://voxnup.com/support">Destek</a></div>
   </footer>
 </div>
@@ -208,25 +242,34 @@
 (() => {
   const OWNER = "mrekay", REPO = "voxnup-status", BRANCH = "master";
   const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+  const DATA = `https://raw.githubusercontent.com/${OWNER}/${REPO}/data`;
   const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const DAYS = 90;
+  const IST = 3 * 3600e3; // İstanbul UTC+3, yaz saati yok
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-  const fmtDateTime = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  const isoDay = (d) => d.toISOString().slice(0, 10);
+  const fmtDate = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
+  const fmtDateShort = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
+  const fmtDateTime = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+  const fmtNum = new Intl.NumberFormat("tr-TR");
+  const pad = (n) => String(n).padStart(2, "0");
+  // İstanbul takvim günü (YYYY-MM-DD) ve saati
+  const istDay = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
+  const istHour = (ms) => new Date(ms + IST).getUTCHours();
+  const dayMs = (key) => Date.parse(key + "T00:00:00Z") - IST; // o günün 00:00'ı (İstanbul)
 
   const STATE_TEXT = { up: "Çalışıyor", degraded: "Yavaş", down: "Erişilemiyor" };
+  const COLOR = { none: "var(--empty)", "": "var(--green-bar)", minor: "var(--gold)", partial: "var(--orange)", major: "var(--red)" };
 
-  function barClass(min) {
+  // Kesinti dakikasına göre renk; saatlik çubukta eşikler daha düşük
+  function barClass(min, hourly) {
     if (min === undefined) return "none";
     if (min <= 0) return "";
-    if (min <= 30) return "minor";
-    if (min <= 120) return "partial";
-    return "major";
+    if (hourly) return min <= 5 ? "minor" : min <= 30 ? "partial" : "major";
+    return min <= 30 ? "minor" : min <= 120 ? "partial" : "major";
   }
-  function barText(min) {
-    if (min === undefined) return "Bu gün için ölçüm yok";
+  function downText(min) {
+    if (min === undefined) return "Ölçüm yok";
     if (min <= 0) return "Kesinti yok";
     const h = Math.floor(min / 60), m = min % 60;
     return (h ? `${h} sa ` : "") + (m || !h ? `${m} dk ` : "") + "kesinti";
@@ -235,8 +278,8 @@
     const m = Math.max(1, Math.round((new Date(b) - new Date(a)) / 60000));
     return m < 60 ? `${m} dakika` : `${Math.floor(m / 60)} saat ${m % 60} dakika`;
   }
+  const msText = (v) => (v == null ? "—" : `${fmtNum.format(v)} ms`);
 
-  // history/<slug>.yml: tek düzeyli anahtar: değer dosyası
   function parseYml(t) {
     const o = {};
     t.split("\n").forEach((l) => {
@@ -245,44 +288,146 @@
     });
     return o;
   }
-
   async function getJSON(url) {
     const r = await fetch(url, { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     return r.json();
   }
 
-  function renderServices(sites) {
-    const today = new Date();
-    const days = [];
-    for (let i = DAYS - 1; i >= 0; i--) {
-      const d = new Date(today);
-      d.setUTCDate(d.getUTCDate() - i);
-      days.push(d);
+  // ---- Durum ----
+  const state = { range: "90d", day: null, sites: [], days: {}, hours: {}, upptime: {} };
+  const hourCache = {}; // gün -> Promise<hours json>
+
+  function loadHours(day, fresh) {
+    if (!hourCache[day] || fresh) {
+      hourCache[day] = getJSON(`${DATA}/hours/${day}.json?t=${fresh ? Date.now() : ""}`).catch(() => ({}));
     }
-    $("services").innerHTML = sites.map((s) => {
-      const start = s.startTime ? isoDay(new Date(s.startTime)) : null;
-      const down = s.dailyMinutesDown || {};
-      let measured = 0, minutes = 0;
-      const bars = days.map((d) => {
-        const key = isoDay(d);
-        const has = start && key >= start;
-        const min = has ? (down[key] || 0) : undefined;
-        if (has) { measured++; minutes += min; }
-        return `<span class="bar ${barClass(min)}" data-day="${key}" data-min="${min === undefined ? "" : min}"></span>`;
+    return hourCache[day];
+  }
+
+  // Görünür aralık için sütunlar: { key, label, from, to, hourly, stats:[kontrol, hatalı, ort, p95, max] | null }
+  function columns(slug) {
+    const now = Date.now();
+    const cols = [];
+    if (state.range === "90d") {
+      const ours = state.days[slug] || {};
+      const up = state.upptime[slug] || {};
+      for (let i = DAYS - 1; i >= 0; i--) {
+        const key = istDay(now - i * 864e5);
+        let stats = ours[key] || null;
+        let fallbackMin;
+        if (!stats && up.start && key >= up.start && key < (state.dataStart || "9999")) fallbackMin = (up.down || {})[key] || 0;
+        cols.push({ key, from: dayMs(key), to: dayMs(key) + 864e5, hourly: false, stats, fallbackMin });
+      }
+    } else if (state.range === "24h") {
+      const hourStart = Math.floor((now + IST) / 3600e3) * 3600e3 - IST;
+      for (let i = 23; i >= 0; i--) {
+        const from = hourStart - i * 3600e3;
+        const key = istDay(from), h = istHour(from);
+        const stats = ((state.hours[key] || {})[slug] || {})[h] || null;
+        cols.push({ key, hour: h, from, to: from + 3600e3, hourly: true, stats });
+      }
+    } else {
+      const key = state.day;
+      for (let h = 0; h < 24; h++) {
+        const from = dayMs(key) + h * 3600e3;
+        const stats = ((state.hours[key] || {})[slug] || {})[h] || null;
+        cols.push({ key, hour: h, from, to: from + 3600e3, hourly: true, stats });
+      }
+    }
+    return cols;
+  }
+  const colDown = (c) => (c.stats ? c.stats[1] : c.fallbackMin);
+
+  function latencySvg(cols) {
+    const vals = cols.map((c) => (c.stats ? c.stats[2] : null));
+    const present = vals.filter((v) => v != null);
+    if (!present.length) return '<div class="lat-empty">Bu aralık için yanıt süresi ölçümü yok</div>';
+    const raw = Math.max(...present);
+    const step = raw <= 100 ? 50 : raw <= 500 ? 100 : raw <= 2000 ? 500 : 1000;
+    const top = Math.max(step, Math.ceil((raw * 1.1) / step) * step);
+    const n = cols.length;
+    const y = (v) => 100 - (v / top) * 92;
+    // Ölçüm olmayan yerlerde çizgi kopar
+    const segs = [];
+    let cur = [];
+    vals.forEach((v, i) => {
+      if (v == null) { if (cur.length) segs.push(cur); cur = []; return; }
+      cur.push([((i + 0.5) / n) * 100, y(v)]);
+    });
+    if (cur.length) segs.push(cur);
+    const paths = segs.map((s) => {
+      if (s.length === 1) {
+        const [x, yy] = s[0];
+        return `<rect class="dot" x="${x - 0.25}" y="${yy - 3}" width="0.5" height="6"/>`;
+      }
+      const line = s.map(([x, yy], i) => `${i ? "L" : "M"}${x.toFixed(2)},${yy.toFixed(2)}`).join("");
+      const area = `${line}L${s[s.length - 1][0].toFixed(2)},100L${s[0][0].toFixed(2)},100Z`;
+      return `<path class="area" d="${area}"/><path class="line" d="${line}"/>`;
+    }).join("");
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <line class="grid" x1="0" x2="100" y1="${y(top)}" y2="${y(top)}"/>${paths}</svg>
+      <span class="lat-scale">${fmtNum.format(top)} ms</span><span class="lat-cursor"></span>`;
+  }
+
+  function footLabels() {
+    if (state.range === "90d") return [`${DAYS} gün önce`, "Bugün"];
+    if (state.range === "24h") return ["24 saat önce", "Şimdi"];
+    return ["00:00", "24:00"];
+  }
+
+  function renderServices() {
+    const [left, right] = footLabels();
+    const hourly = state.range !== "90d";
+    $("services").innerHTML = state.sites.map((s) => {
+      const cols = columns(s.slug);
+      let checks = 0, fails = 0, msSum = 0, msN = 0, fbDays = 0, fbMin = 0;
+      const bars = cols.map((c, i) => {
+        const min = colDown(c);
+        if (c.stats) {
+          checks += c.stats[0]; fails += c.stats[1];
+          if (c.stats[2] != null) { msSum += c.stats[2] * (c.stats[0] - c.stats[1]); msN += c.stats[0] - c.stats[1]; }
+        } else if (c.fallbackMin !== undefined) { fbDays++; fbMin += c.fallbackMin; }
+        return `<span class="bar ${barClass(min, hourly)}" data-i="${i}"></span>`;
       }).join("");
-      const pct = measured ? (100 - (minutes / (measured * 1440)) * 100) : null;
+      const total = checks + fbDays * 1440;
+      const pct = total ? 100 - ((fails + fbMin) / total) * 100 : null;
+      const avg = msN ? Math.round(msSum / msN) : null;
       const st = s.status || "up";
-      const ms = s.responseTime ? `${s.responseTime} ms` : "";
-      return `<div class="svc">
+      return `<div class="svc" data-slug="${esc(s.slug)}">
         <div class="svc-top">
           <div class="svc-name">${esc(s.name)}</div>
-          <div class="svc-meta"><span class="svc-ms" title="İstanbul'dan son ölçülen yanıt süresi">${ms}</span><span class="svc-state ${st}">${STATE_TEXT[st] || st}</span></div>
+          <div class="svc-meta"><span class="svc-ms" title="İstanbul'dan son ölçülen yanıt süresi">${s.ms != null ? msText(s.ms) : ""}</span><span class="svc-state ${st}">${STATE_TEXT[st] || st}</span></div>
         </div>
-        <div class="bars">${bars}</div>
-        <div class="svc-foot"><span>${DAYS} gün önce</span><span class="rule"></span><span class="pct"><b>${pct === null ? "—" : "%" + pct.toFixed(2).replace(".", ",")}</b> erişilebilirlik</span><span class="rule"></span><span>Bugün</span></div>
+        <div class="bars${state.range === "90d" ? " clickable" : ""}">${bars}</div>
+        <div class="lat" title="">${latencySvg(cols)}</div>
+        <div class="svc-foot"><span>${left}</span><span class="rule"></span><span class="pct"><b>${pct === null ? "—" : "%" + pct.toFixed(2).replace(".", ",")}</b> erişilebilirlik${avg != null ? ` · ort. <b>${fmtNum.format(avg)} ms</b>` : ""}</span><span class="rule"></span><span>${right}</span></div>
       </div>`;
     }).join("");
+  }
+
+  function renderRange() {
+    document.querySelectorAll("#range button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === state.range)));
+    const dayMode = state.range === "day";
+    $("rangeDay").classList.toggle("on", dayMode);
+    $("range").style.display = dayMode ? "none" : "";
+    $("rangeHint").style.display = state.range === "90d" ? "" : "none";
+    if (dayMode) $("rangeDayText").textContent = `${fmtDate.format(new Date(dayMs(state.day) + 12 * 3600e3))} · saat saat`;
+  }
+
+  async function setRange(range, day) {
+    state.range = range;
+    state.day = day || null;
+    if (range === "24h") {
+      const now = Date.now();
+      const keys = [...new Set([istDay(now - 23 * 3600e3), istDay(now)])];
+      const res = await Promise.all(keys.map((k) => loadHours(k)));
+      keys.forEach((k, i) => (state.hours[k] = res[i]));
+    } else if (range === "day") {
+      state.hours[day] = await loadHours(day);
+    }
+    renderRange();
+    renderServices();
   }
 
   function renderBanner(sites, openIssues, updated) {
@@ -300,7 +445,6 @@
     b.innerHTML = `${icon}<span>${text}</span>${updated ? `<small>Son kontrol ${fmtDateTime.format(updated)}</small>` : ""}`;
   }
 
-  // Upptime kesinti başlıklarını İngilizce açar ("🛑 X is down")
   function trTitle(t) {
     return t.replace(/^[^\w]*\s*/u, "")
       .replace(/ is down$/i, " erişilemiyor")
@@ -322,44 +466,119 @@
       : '<div class="empty">Son 30 günde kayıtlı bir olay yok.</div>';
   }
 
-  // Araç ipucu
+  // ---- Araç ipucu ----
   const tip = $("tip");
-  document.addEventListener("mouseover", (e) => {
-    const bar = e.target.closest(".bar");
-    if (!bar) { tip.classList.remove("on"); return; }
-    const min = bar.dataset.min === "" ? undefined : Number(bar.dataset.min);
-    const cls = barClass(min);
-    const color = cls === "none" ? "var(--empty)" : cls === "minor" ? "var(--gold)" : cls === "partial" ? "var(--orange)" : cls === "major" ? "var(--red)" : "var(--green-bar)";
-    tip.innerHTML = `<b>${fmtDate.format(new Date(bar.dataset.day + "T12:00:00Z"))}</b><i style="background:${color}"></i>${barText(min)}`;
-    const r = bar.getBoundingClientRect();
-    const x = Math.min(Math.max(r.left + r.width / 2, 100), innerWidth - 100);
+  let hl = null;
+  function hideTip() {
+    tip.classList.remove("on");
+    if (hl) { hl.classList.remove("hl"); hl = null; }
+  }
+  function showTip(svc, i, anchorX, anchorTop) {
+    const c = columns(svc.dataset.slug)[i];
+    if (!c) return hideTip();
+    const hourly = c.hourly;
+    const min = colDown(c);
+    const title = hourly
+      ? `${state.range === "24h" ? fmtDateShort.format(new Date(c.from)) + ", " : ""}${pad(c.hour)}:00 – ${pad((c.hour + 1) % 24)}:00`
+      : fmtDate.format(new Date(c.from + 12 * 3600e3));
+    let html = `<b>${title}</b><i style="background:${COLOR[barClass(min, hourly)]}"></i>${downText(min)}`;
+    if (c.stats) {
+      const [n, f, avg, p95, mx] = c.stats;
+      html += `<div class="sep"></div>
+        <div class="row"><span>Ortalama</span><span>${msText(avg)}</span></div>
+        <div class="row"><span>p95</span><span>${msText(p95)}</span></div>
+        <div class="row"><span>En yüksek</span><span>${msText(mx)}</span></div>
+        <div class="row"><span>Kontrol</span><span>${fmtNum.format(n)}${f ? ` (${f} hatalı)` : ""}</span></div>`;
+    } else if (c.fallbackMin !== undefined) {
+      html += `<div class="sep"></div><div class="row"><span>Yanıt süresi</span><span>ölçülmedi</span></div>`;
+    }
+    if (!hourly && c.stats) html += `<div class="sep"></div><div style="font-size:11px">Saat saat görmek için tıklayın</div>`;
+    tip.innerHTML = html;
+    const x = Math.min(Math.max(anchorX, 110), innerWidth - 110);
     tip.style.left = x + "px";
-    tip.style.top = r.top + "px";
+    tip.style.top = anchorTop + "px";
     tip.classList.add("on");
+    const bar = svc.querySelectorAll(".bar")[i];
+    if (hl !== bar) { if (hl) hl.classList.remove("hl"); hl = bar; bar.classList.add("hl"); }
+  }
+  document.addEventListener("mousemove", (e) => {
+    const svc = e.target.closest(".svc");
+    const bar = e.target.closest(".bar");
+    const lat = e.target.closest(".lat");
+    if (bar && svc) {
+      const r = bar.getBoundingClientRect();
+      showTip(svc, Number(bar.dataset.i), r.left + r.width / 2, r.top);
+    } else if (lat && svc) {
+      const r = lat.getBoundingClientRect();
+      const n = svc.querySelectorAll(".bar").length;
+      const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)));
+      const cur = lat.querySelector(".lat-cursor");
+      if (cur) cur.style.left = ((i + 0.5) / n) * 100 + "%";
+      const br = svc.querySelector(".bars").getBoundingClientRect();
+      showTip(svc, i, r.left + ((i + 0.5) / n) * r.width, br.top);
+    } else hideTip();
   });
-  addEventListener("scroll", () => tip.classList.remove("on"), { passive: true });
+  addEventListener("scroll", hideTip, { passive: true });
 
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#range button");
+    if (btn) return setRange(btn.dataset.range);
+    if (e.target.closest("#rangeBack")) return setRange("90d");
+    if (state.range !== "90d") return;
+    const svc = e.target.closest(".svc");
+    const el = e.target.closest(".bar, .lat");
+    if (!svc || !el) return;
+    let i;
+    if (el.classList.contains("bar")) i = Number(el.dataset.i);
+    else {
+      const r = el.getBoundingClientRect();
+      i = Math.floor(((e.clientX - r.left) / r.width) * DAYS);
+    }
+    const c = columns(svc.dataset.slug)[i];
+    if (c && c.stats) { hideTip(); setRange("day", c.key); }
+  });
+
+  // ---- Yükleme ----
   async function load() {
     try {
-      const summary = await getJSON(`${RAW}/history/summary.json?t=${Date.now()}`);
-      // Canlı durum: her servisin son ölçümü (history/<slug>.yml) özetten daha taze
+      const [summary, ours, days] = await Promise.all([
+        getJSON(`${RAW}/history/summary.json?t=${Date.now()}`),
+        getJSON(`${DATA}/status.json?t=${Date.now()}`).catch(() => null),
+        getJSON(`${DATA}/days.json?t=${Date.now()}`).catch(() => ({})),
+      ]);
       const live = await Promise.all(summary.map((s) =>
         fetch(`${RAW}/history/${s.slug}.yml?t=${Date.now()}`, { cache: "no-cache" }).then((r) => r.ok ? r.text() : "").then(parseYml).catch(() => ({}))
       ));
+      state.days = days;
+      // Kendi ölçümümüzün başladığı gün: öncesi için Upptime günlük kesinti verisi kullanılır
+      state.dataStart = Object.values(days).flatMap(Object.keys).sort()[0] || null;
+      const oursBy = {};
+      (ours?.services || []).forEach((s) => (oursBy[s.slug] = s));
+      const oursFresh = ours?.updated && Date.now() / 1000 - ours.updated < 15 * 60;
       let updated = null;
-      const sites = summary.map((s, i) => {
+      state.sites = summary.map((s, i) => {
         const l = live[i];
+        state.upptime[s.slug] = { start: l.startTime ? istDay(Date.parse(l.startTime)) : null, down: s.dailyMinutesDown || {} };
+        const o = oursBy[s.slug];
+        if (oursFresh && o && o.ok != null) {
+          return { ...s, status: o.ok ? "up" : "down", ms: o.ms };
+        }
         if (l.lastUpdated) { const d = new Date(l.lastUpdated); if (!updated || d > updated) updated = d; }
-        return { ...s, status: l.status || s.status, responseTime: l.responseTime ? Number(l.responseTime) : s.time, startTime: l.startTime };
+        return { ...s, status: l.status || s.status, ms: l.responseTime ? Number(l.responseTime) : s.time };
       });
-      renderServices(sites);
+      if (oursFresh) updated = new Date(ours.updated * 1000);
+      // Açık saatlik görünümün verisi de tazelensin
+      const now = Date.now();
+      const need = state.range === "24h" ? [istDay(now - 23 * 3600e3), istDay(now)] : state.range === "day" && state.day === istDay(now) ? [state.day] : [];
+      for (const k of new Set(need)) state.hours[k] = await loadHours(k, true);
+      renderServices();
       let open = [], closed = [];
       try {
         const issues = await getJSON(`${API}/issues?state=all&labels=status&per_page=30`);
         open = issues.filter((i) => i.state === "open");
         closed = issues.filter((i) => i.state === "closed");
       } catch (e) { /* GitHub API sınırı: olaylar gösterilmez, durum yine gösterilir */ }
-      renderBanner(sites, open.length, updated);
+      renderBanner(state.sites, open.length, updated);
       renderIncidents(open, closed);
     } catch (e) {
       const b = $("banner");

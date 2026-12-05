@@ -1,0 +1,8 @@
+[
+  {"slug": "web-sitesi", "name": "Web Sitesi", "url": "https://voxnup.com/"},
+  {"slug": "uygulama-giris", "name": "Uygulama (Giriş)", "url": "https://voxnup.com/login"},
+  {"slug": "gercek-zamanli-sunucu", "name": "Gerçek Zamanlı Sunucu", "url": "https://ws.voxnup.com/health"},
+  {"slug": "vox-man-ses-sunucusu", "name": "VoxMan (Ses Sunucusu)", "type": "tcp", "host": "voxnup.com", "port": 8989},
+  {"slug": "medya-cdn", "name": "Medya / CDN", "url": "https://cdn.voxnup.com/", "codes": [200, 301, 302]},
+  {"slug": "gelistirici-dokuemanlari", "name": "Geliştirici Dokümanları", "url": "https://developer.voxnup.com/docs"}
+]

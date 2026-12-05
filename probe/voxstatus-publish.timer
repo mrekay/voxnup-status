@@ -1,0 +1,6 @@
+[Unit]
+Description=Voxnup durum verisini yayinla (10 dk)
+[Timer]
+OnCalendar=*-*-* *:00/10:30
+[Install]
+WantedBy=timers.target
